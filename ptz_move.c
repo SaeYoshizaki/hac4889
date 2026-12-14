@@ -61,7 +61,7 @@ int main(int argc, char **argv)
         close(fd);
         return 1;
     }
-    printf("Move requested: x = %d, y = %d\n", x, y);
+    printf("Move requested: x = %ld, y = %ld\n", x, y);
     close(fd);
 
     return 0;
