@@ -1,32 +1,27 @@
 # hac4889 — カメラ制御ソース（勉強会・特別公開）
 
-Augentix **HC1703L** ベースのWi-Fiカメラを、自作コードで動かすための制御ツール群（C言語）。
-この勉強会のために、**本来は非公開のソースを特別公開**しています。
-
-> ⚠️ 自己所有・許可された隔離環境でのみ使うこと。外部ネットワークや他人の機器には使わない。
-
 ## 入っているファイル
 
 - `ptz_move.c`
 - `ptz_test.c`
 - `snapshot.c`
 - `snapshot_reference.c`
-- `camserver.c`
 
 どれが何をするプログラムかは、**ソースを読んで自分で探ってみよう**。
 ヒントは勉強会のスライドで順番に出していきます。
 
-## ビルド（クロスコンパイル）
+## コンパイル済みプログラムの名前
 
-`zig` が必要（`brew install zig` または `winget install zig.zig`）。
-static なので、実機にコピーするだけで動きます。
+コンパイルは参加者がやる必要はありません。実機には、すでに**コンパイル済みのプログラム**が置いてあります。
+ただし呼び出すときのために、**ファイル名の付き方**だけ知っておきましょう。
 
-```sh
-zig cc -target arm-linux-musleabihf -mcpu=cortex_a7 -Os -static -s -o out <ファイル名>.c
-```
+**実行ファイル名 ＝ ソースのファイル名から `.c` を取ったもの**
 
-対象ハード: ARMv7 Cortex-A7 / Linux 3.18.31 / uClibc。
+| ソース | 実行ファイル |
+|---|---|
+| `ptz_move.c` | `ptz_move` |
+| `ptz_test.c` | `ptz_test` |
+| `snapshot.c` | `snapshot` |
+| `snapshot_reference.c` | `snapshot_reference` |
 
----
-
-*目的は「自分の操作で、目の前の実機が物理的に動く」を体験すること。FLAGや得点はありません。*
+実行するときは、先頭に `./` を付けて呼びます（例：`./ptz_move`）。
