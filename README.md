@@ -5,48 +5,27 @@ Augentix **HC1703L** ベースのWi-Fiカメラを、自作コードで動かす
 
 > ⚠️ 自己所有・許可された隔離環境でのみ使うこと。外部ネットワークや他人の機器には使わない。
 
-## 入っているもの
+## 入っているファイル
 
-| ファイル | 役割 |
-|---|---|
-| `ptz_move.c` | カメラの首を指定位置へ動かす（`ptz_move <x> <y>`）|
-| `ptz_test.c` | 可動範囲と現在位置を表示（`ptz_test`）|
-| `ptz_move_vuln.c` | ↑の「入力検証が甘い版」（悪い例・読み比べ用）|
-| `snapshot.c` / `snapshot_reference.c` | 静止画を1枚取得 |
-| `camserver.c` | 操作パネル＋映像配信＋PTZ操作をまとめた自作HTTPサーバ |
+- `ptz_move.c`
+- `ptz_test.c`
+- `snapshot.c`
+- `snapshot_reference.c`
+- `camserver.c`
 
-## /dev/ptz の仕様（解析結果）
-
-首振り（PTZ）は `/dev/ptz` というデバイスファイルを `ioctl` で操作します。
-
-| ioctl | 意味 | データ |
-|---|---|---|
-| `0x81` | 可動範囲の取得 | `r[0]`=左右max, `r[1]`=上下max |
-| `0x82` | 現在位置の取得 | `p[0]`=x, `p[1]`=y |
-| `0x83` | 指定位置へ移動 | `p[4]={x, y, 0, 0}` |
-
-対象ハード: ARMv7 Cortex-A7 / Linux 3.18.31 / uClibc。
+どれが何をするプログラムかは、**ソースを読んで自分で探ってみよう**。
+ヒントは勉強会のスライドで順番に出していきます。
 
 ## ビルド（クロスコンパイル）
 
-`zig` が必要（`brew install zig` または `winget install zig.zig`）。static なので実機にコピーするだけで動きます。
+`zig` が必要（`brew install zig` または `winget install zig.zig`）。
+static なので、実機にコピーするだけで動きます。
 
 ```sh
-zig cc -target arm-linux-musleabihf -mcpu=cortex_a7 -Os -static -s -o ptz_move ptz_move.c
+zig cc -target arm-linux-musleabihf -mcpu=cortex_a7 -Os -static -s -o out <ファイル名>.c
 ```
 
-## 発展1：ソースを読んで、カメラを動かしてみよう
-
-本来はUARTで基板からバイナリを吸い出し、解析して使い方を突き止める流れ。
-今回は時間の都合で、**ソースを特別公開**しています。
-
-1. `ptz_move.c` を読んで、`ptz_move <x> <y>` の使い方と可動範囲（0〜約510、中央=255）を把握する
-2. カメラの診断フォーム（講師が当日共有）で、**コマンドインジェクション（`;`）** を使って `ptz_move` を実行してみる
-   - 例: `8.8.8.8;./ptz_move 380 80`
-3. `;` でコマンドをつなげて、首を左右にふる動きを自分で組み立ててみよう
-   - ヒント: `sleep 1` で間を置ける。`ptz_test` で今の範囲・位置も確認できる
-
-**腕に覚えのある人へ**：ソースを見ずに、バイナリから `strings` / `objdump` / Ghidra で使い方を復元する「解析ルート」に挑戦してもOK。
+対象ハード: ARMv7 Cortex-A7 / Linux 3.18.31 / uClibc。
 
 ---
 
